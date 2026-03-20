@@ -438,6 +438,189 @@
       75% { transform: translateX(6px); }
     }
 
+    /* Visualize Modal */
+    .visualize-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(6px);
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .visualize-overlay.hidden {
+      display: none;
+    }
+
+    .visualize-modal {
+      background: var(--bg);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+      position: relative;
+    }
+
+    .visualize-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.06);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .visualize-close:hover {
+      background: rgba(0,0,0,0.12);
+      color: var(--text-primary);
+    }
+
+    /* Mock App inside modal */
+    .mock-app {
+      font-family: 'Inter', sans-serif;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .mock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+    }
+
+    .mock-nav-brand {
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-base);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mock-nav-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .mock-nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: var(--text-sm);
+    }
+
+    .mock-nav-cta {
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      border: none;
+      cursor: default;
+    }
+
+    .mock-hero {
+      padding: 60px 48px;
+      text-align: center;
+    }
+
+    .mock-hero h2 {
+      font-size: 32px;
+      font-weight: var(--weight-semibold);
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .mock-hero p {
+      font-size: var(--text-base);
+      max-width: 480px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+      opacity: 0.75;
+    }
+
+    .mock-hero-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border-radius: 999px;
+      font-size: var(--text-base);
+      font-weight: var(--weight-medium);
+      border: none;
+      cursor: default;
+    }
+
+    .mock-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 32px 48px 48px;
+    }
+
+    .mock-card {
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .mock-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .mock-card h3 {
+      font-size: var(--text-base);
+      font-weight: var(--weight-semibold);
+      margin-bottom: 8px;
+    }
+
+    .mock-card p {
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      opacity: 0.7;
+    }
+
+    .mock-footer-bar {
+      padding: 16px 48px;
+      text-align: center;
+      font-size: var(--text-xs);
+      opacity: 0.5;
+    }
+
+    .mock-label {
+      text-align: center;
+      padding: 16px;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .mock-hero { padding: 40px 24px; }
+      .mock-hero h2 { font-size: 24px; }
+      .mock-cards { grid-template-columns: 1fr; padding: 0 24px 24px; }
+      .mock-nav-links { display: none; }
+    }
+
     /* Responsive */
     @media (max-width: 640px) {
       .input-area {
@@ -500,12 +683,18 @@
         <button class="action-btn" onclick="copyAllHex()">Copy All Hex Codes</button>
         <button class="action-btn" onclick="savePalette()">Save Palette</button>
         <button class="action-btn" onclick="regenerate()">Regenerate</button>
+        <button class="action-btn" onclick="showVisualize()">Visualize</button>
       </div>
     </div>
 
     <div class="history-section" id="historySection" style="display:none;">
       <h2>Recent Palettes</h2>
       <div class="history-grid" id="historyGrid"></div>
+    </div>
+
+    <!-- Visualize Modal -->
+    <div class="visualize-overlay hidden" id="visualizeOverlay" onclick="if(event.target===this)closeVisualize()">
+      <div class="visualize-modal" id="visualizeModal"></div>
     </div>
 
     <footer>
@@ -739,6 +928,73 @@ Rules:
       if (!currentPalette) return;
       const hexes = currentPalette.map(c => c.hex).join(', ');
       navigator.clipboard.writeText(hexes);
+    }
+
+    // Visualize
+    function showVisualize() {
+      if (!currentPalette) return;
+      const p = {};
+      currentPalette.forEach(c => { p[c.role] = c.hex; });
+      // Fallback mapping if roles are missing
+      const base = p['Base'] || currentPalette[0].hex;
+      const accent = p['Accent'] || currentPalette[1].hex;
+      const highlight = p['Highlight'] || currentPalette[2].hex;
+      const shadow = p['Shadow'] || currentPalette[3].hex;
+      const neutral = p['Neutral'] || currentPalette[4].hex;
+
+      const baseText = getTextColor(base);
+      const accentText = getTextColor(accent);
+      const highlightText = getTextColor(highlight);
+      const shadowText = getTextColor(shadow);
+      const neutralText = getTextColor(neutral);
+
+      const modal = document.getElementById('visualizeModal');
+      modal.innerHTML = `
+        <button class="visualize-close" onclick="closeVisualize()">&times;</button>
+        <div class="mock-app">
+          <div class="mock-nav" style="background:${shadow};color:${shadowText}">
+            <div class="mock-nav-brand">
+              <div class="mock-nav-brand-dot" style="background:${accent}"></div>
+              <span>AppName</span>
+            </div>
+            <div class="mock-nav-links" style="opacity:0.7">
+              <span>Features</span>
+              <span>Pricing</span>
+              <span>About</span>
+            </div>
+            <div class="mock-nav-cta" style="background:${accent};color:${accentText}">Get Started</div>
+          </div>
+          <div class="mock-hero" style="background:${base};color:${baseText}">
+            <h2>Build something<br>beautiful today</h2>
+            <p>A mock landing page showing your palette in action. Colors are mapped by role — Base, Accent, Highlight, Shadow, and Neutral.</p>
+            <div class="mock-hero-btn" style="background:${accent};color:${accentText}">Start Free Trial</div>
+          </div>
+          <div class="mock-cards" style="background:${neutral}">
+            <div class="mock-card" style="background:${base};color:${baseText}">
+              <div class="mock-card-icon" style="background:${highlight};color:${highlightText}">&#9733;</div>
+              <h3>Feature One</h3>
+              <p>Short description of an amazing feature that users will love.</p>
+            </div>
+            <div class="mock-card" style="background:${base};color:${baseText}">
+              <div class="mock-card-icon" style="background:${accent};color:${accentText}">&#9830;</div>
+              <h3>Feature Two</h3>
+              <p>Another compelling reason to use this product every day.</p>
+            </div>
+            <div class="mock-card" style="background:${base};color:${baseText}">
+              <div class="mock-card-icon" style="background:${shadow};color:${shadowText}">&#9679;</div>
+              <h3>Feature Three</h3>
+              <p>The final piece that ties everything together beautifully.</p>
+            </div>
+          </div>
+          <div class="mock-footer-bar" style="background:${shadow};color:${shadowText}">&copy; 2026 AppName. All rights reserved.</div>
+        </div>
+        <div class="mock-label">Palette applied by color role: Base &middot; Accent &middot; Highlight &middot; Shadow &middot; Neutral</div>
+      `;
+      document.getElementById('visualizeOverlay').classList.remove('hidden');
+    }
+
+    function closeVisualize() {
+      document.getElementById('visualizeOverlay').classList.add('hidden');
     }
 
     function regenerate() {
